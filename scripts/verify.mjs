@@ -107,7 +107,7 @@ async function inspect(mobile) {
       await page.getByText('What are you looking for?', { exact: true }).waitFor({ state: 'visible' });
       assert.equal(await page.locator('.ChatDOM textarea:visible').count(), 0);
       assert.equal(await page.locator('.ChatDOM a[title^="->"]:visible').count(), 0);
-      assert.equal(await page.getByRole('link', { name: '进入blog' }).getAttribute('href'), 'https://blog.chaojisizhu.com/');
+      assert.equal(await page.getByRole('link', { name: '进入blog' }).getAttribute('href'), 'https://blog.chaojisizhu.com/blog/');
       item.interactions.archivePromptOnly = true;
       assert.equal(await page.locator('video').count(), 0); assert.equal(videoRequests.length, 0);
     }

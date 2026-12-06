@@ -167,6 +167,9 @@ const companion = `<style>#blog-nav{position:fixed;z-index:10000;right:clamp(12p
 const controls = `<nav id="blog-nav" aria-label="站点导航"><button id="archive-nav" hidden>ARCHIVE</button><button id="music-nav" hidden aria-label="播放音乐" aria-pressed="false"><svg width="29" height="14" viewBox="0 0 30 16" fill="none" aria-hidden="true"><path d="M1 8h4l2-3 2 7 3-10 3 13 3-11 2 8 2-6 2 2h5" stroke="currentColor"/></svg></button><a href="${blogURL}">进入blog</a><button id="about-nav" hidden>ABOUT</button></nav>`;
 html = html.replace('<head>','<head>'+companion).replace('<body>','<body>'+controls);
 await write('index.html', html);
+// GPU-incompatible visitors must still be able to reach Firefly without re-entering the gallery.
+await write('unsupported.html', `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>进入博客</title><style>body{margin:0;background:#10141e;color:#eaf2ff;font:16px/1.6 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}main{padding:1.5rem}a{color:#b5dbff;text-underline-offset:.25em}</style><main><h1>当前设备没能载入 3D 展厅</h1><p>博客文章可以正常阅读。</p><a href="${blogURL}">进入blog</a></main></html>`);
+
 
 const uil = JSON.parse(await fs.readFile(path.join(frozen, 'uil.1780406240914.json'), 'utf8'));
 const changedUIL = [];

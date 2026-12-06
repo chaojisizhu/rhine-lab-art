@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 export const github = 'https://github.com/reverieach/rhine-lab-art';
-export const blogURL = 'https://blog.chaojisizhu.com/';
+export const blogURL = 'https://blog.chaojisizhu.com/blog/';
 export const brand = 'RHINE LAB';
 export const slogan = 'The shape of a dream.';
 export const posts = JSON.parse(fs.readFileSync(new URL('./blog-posts.json',import.meta.url)));

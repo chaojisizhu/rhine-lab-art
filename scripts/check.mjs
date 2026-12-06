@@ -67,9 +67,12 @@ for (const [index, project] of projects.entries()) {
 for (const filename of ['scripts/build.mjs', 'scripts/server.mjs', 'public/assets/js/app.1780406240914.js']) execFileSync(process.execPath, ['--check', path.join(root, filename)]);
 const base = process.env.PREVIEW_URL || 'http://localhost:4199';
 const html = await (await fetch(base + '/')).text();
-assert.ok(html.includes('href="https://blog.chaojisizhu.com/">进入blog'));
+assert.ok(html.includes('href="https://blog.chaojisizhu.com/blog/">进入blog'));
 assert.ok(html.includes('/assets/boot/entry.js'));
 for (const project of projects) assert.equal((await fetch(base + '/work/' + project.slug)).status, 200);
+const unsupported = await fetch(base + '/unsupported.html');
+assert.equal(unsupported.status, 200);
+assert.match(await unsupported.text(), /href="https:\/\/blog\.chaojisizhu\.com\/blog\/">进入blog/);
 const response = await fetch(base + '/assets/geometry/daily/monogram-home.json'); assert.equal(response.status, 200);
 assert.ok((await response.json()).position.length > 1000);
 const referenceShader = await fetch(base + '/assets/shaders/compiled.vs'); assert.equal(sha(Buffer.from(await referenceShader.arrayBuffer())), report.shaders.sha256);
