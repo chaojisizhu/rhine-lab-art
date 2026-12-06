@@ -6,6 +6,12 @@
 
 基于 [open-active-theory](https://github.com/Snychng/open-active-theory) 的场景与动效进行内容适配，登录开场改编自 [RhineLabUI](https://github.com/LBEILC/RhineLabUI)。本项目为非官方同人艺术研究，与鹰角网络及 Active Theory 无隶属关系。源码公开不代表第三方 CG、音乐、字体与运行时获得统一开源授权，详见[来源与许可](#来源与许可)。
 
+## 此 Fork：博客展品适配
+
+原有 Rhine Lab 登录、WebGL 场景和素材保留。原导航音乐按钮旁加入「进入blog」；首页左下仅保留 “What are you looking for?”。展品改为博客已发布的文章封面，详情显示英文短标题、短展签和原文入口。下方的原站截图是上游视觉参考。
+
+将新文章添加到 `src/blog-posts.json` 与 `src/content.mjs` 即可；短标题应简短且不重复。首次务必运行 `npm run build`：构建从原博客抓取封面，验证清单中的 SHA-256 并生成同源的 WebGL 纹理；生成后的站点无需从原博客跨域读取图片。封面更新时一并更新清单中的校验值。此 Fork 不包含正式博客的部署变更。
+
 ## 运行画面
 
 以下画面来自当前网站的实际录制，保留原来的实时 WebGL 渲染。采集与素材说明见 [截图来源](docs/images/README.md)。
@@ -55,7 +61,7 @@ npm run dev
 
 ## 验证
 
-先启动服务，再运行 `npm run check`。它核验受保护模块、2577 项原始参数、shader、14 张原图尺寸与哈希、深链接、Range 与本地搜索。原仓库完整浏览器检查仍可用 `npm test`，记录输出到忽略目录 `.artifacts/`。本次另外使用桌面应用浏览器检查真实 WebGL 页面；桌面窄屏模拟不等于真实手机 GPU 验收。
+先启动服务，再运行 `npm run check`。它核验受保护模块、原版场景参数、shader、展品数据与封面、深链接、Range 与本地搜索接口。原仓库完整浏览器检查仍可用 `npm test`，记录输出到忽略目录 `.artifacts/`。本次另外使用桌面应用浏览器检查真实 WebGL 页面；桌面窄屏模拟不等于真实手机 GPU 验收。
 
 主站音乐默认关闭。已移除 About 中无关的手机配对二维码、重复社交图标及原机构的聊天隐私提示。About 保留项目 GitHub、PRTS、鹰角官网与明日方舟官网；展品保留各自的 PRTS 原图来源链接。
 

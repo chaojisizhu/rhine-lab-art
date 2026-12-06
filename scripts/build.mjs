@@ -8,7 +8,8 @@ import { ExtrudeGeometry, Vector3 } from 'three';
 import { rhineShapes, rhineSVG } from '../src/rhine-shape.mjs';
 import { buildBoot } from './build-boot.mjs';
 import sharp from 'sharp';
-import { brand, slogan, github, studies } from '../src/content.mjs';
+import { brand, slogan, github, blogURL, posts, studies } from '../src/content.mjs';
+import { buildBlogCovers } from './blog-covers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const reference = path.join(root, 'vendor/activetheory');
@@ -59,15 +60,15 @@ await adaptModule('VideoTexture', input => {
   return out;
 });
 const placeholder = 'data:video/mp4;base64,AAAAHGZ0eXBNNAACAAACAGlzb21pc28ybXA0MQAAAG1wNDFtcDQxaXNvbTFtcDQxaXNvbXNtcDQyaXNvbXZpc28ybXA0MgAAAChtZGF0AAAAAAIAAAABAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
-app = replace(app, placeholder, 'assets/rhine/01.png', '作品初始媒体');
+app = replace(app, placeholder, 'assets/blog/infinity.jpg', '作品初始媒体');
 
 await adaptModule('WorkDetailContent', input => {
-  let out = replace(input, '_this.video=document.createElement("video")', '_this.video=document.createElement("img"),_this.video.play=_=>{},_this.video.pause=_=>{},_this.video.alt="Rhine Lab archive",_this.video.style.maxHeight="100%",_this.video.style.objectFit="contain"', '详情全屏原图');
+  let out = replace(input, '_this.video=document.createElement("video")', '_this.video=document.createElement("img"),_this.video.play=_=>{},_this.video.pause=_=>{},_this.video.alt="Blog archive",_this.video.style.maxHeight="100%",_this.video.style.objectFit="contain"', '详情全屏原图');
   out = replace(out, '"Close Video"', '"Close Image"', '全屏关闭标签');
   out = replace(out, '"Open fullscreen video"', '"Open fullscreen image"', '全屏打开标签');
   out = replace(out, 'color:color})=>{_this.layers.title.setText(title)', 'color:color,thumbnailURL:thumbnailURL})=>{_this.video.src=thumbnailURL;_this.video.alt=title;_this.layers.title.setText(title)', '详情绑定当前原图');
-  out = replace(out, 'let camera=await _this.get("WorkDetail/camera");', '_this.imageButton=document.createElement("button");_this.imageButton.textContent="VIEW ORIGINAL ↗";_this.imageButton.setAttribute("aria-label","Open original image");_this.imageButton.style.cssText="position:fixed;right:24px;bottom:28px;z-index:1000;background:#0b1214cc;border:1px solid #ffffff55;color:#eee;padding:12px 16px;font:11px nbarchitekt,monospace;letter-spacing:.06em;cursor:pointer";_this.imageButton.hidden=true;_this.imageButton.onclick=_this.onFullscreenClick;document.body.appendChild(_this.imageButton);_this.bind("Router/state",(route=>{_this.imageButton.hidden=!route.includes("work/")}));let camera=await _this.get("WorkDetail/camera");', '以可访问的原图按钮替代隐藏调试网格');
-  return replace(out, '"Project Link"', '"Source / PRTS"', '素材来源链接');
+  out = replace(out, 'let camera=await _this.get("WorkDetail/camera");', '_this.imageButton=document.createElement("button");_this.imageButton.textContent="VIEW COVER";_this.imageButton.setAttribute("aria-label","Open original image");_this.imageButton.style.cssText="position:fixed;right:24px;bottom:28px;z-index:1000;background:#0b1214cc;border:1px solid #ffffff55;color:#eee;padding:12px 16px;font:11px nbarchitekt,monospace;letter-spacing:.06em;cursor:pointer";_this.imageButton.hidden=true;_this.imageButton.onclick=_this.onFullscreenClick;document.body.appendChild(_this.imageButton);_this.bind("Router/state",(route=>{_this.imageButton.hidden=!route.includes("work/")}));let camera=await _this.get("WorkDetail/camera");', '以可访问的原图按钮替代隐藏调试网格');
+  return replace(out, '"Project Link"', '"READ POST"', '素材来源链接');
 });
 // Gate the original ready signal on the login's welcome frame. The loader still
 // owns actual asset/scene readiness; only its presentation and handoff change.
@@ -116,14 +117,10 @@ await adaptModule('ContactUI', input => {
 });
 await adaptModule('ChatDOM', input => {
   let out = input;
-  for (const [a, b] of [
-    ['"-> websites","Website"', '"-> lives","Life"'],
-    ['"-> installations","Installation"', '"-> dreams","Dream"'],
-    ['"-> XR / VR / AI","XR"', '"-> the sky","Sky"'],
-    ['"-> multiplayer","Multiplayer"', '"-> power","Power"'],
-    ['"-> games","Game"', '"-> vision","Vision"'],
-    ['"Ask me anything..."', '"Search the archive..."']
-  ]) out = replace(out, a, b, `作品筛选 ${a}`);
+  const first = out.indexOf(',_this.addFilter("-> websites"');
+  const last = out.indexOf('},_this.addMessage=async',first);
+  assert.ok(first>=0&&last>first);
+  out = out.slice(0,first)+',_this.input.div.hidden=true,_this.input.div.style.display="none"'+out.slice(last);
   const disclaimerStart = out.indexOf('_this.bind("showDisclaimer"');
   const disclaimerEnd = out.indexOf('_this.listen("Global/loadFinished"', disclaimerStart);
   assert.ok(disclaimerStart >= 0 && disclaimerEnd > disclaimerStart);
@@ -143,14 +140,16 @@ app = app.replaceAll('Get more information about Active Theory, the agency that 
   .replaceAll('Please use the provided email to reach out.', 'Explore the source archive.');
 app = replace(app, '_workPages.refresh([..._workData.slice(0,14).shuffle()])', '_workPages.refresh(_workData.slice(0,14))', '十四展品固定叙事顺序');
 app = replace(app, '_workData.filter((element=>element.tags.includes(tag))).shuffle().slice(0,14)', '_workData.filter((element=>element.tags.includes(tag))).slice(0,14)', '筛选保留档案顺序');
-app = replace(app, '${new Date(data.completionDate).getFullYear()}\\n${data.clientName}', 'ARCHIVE ${String(data.priority).padStart(2,"0")} / 14\\n${data.clientName}', '档案编号替代制作年份');
+app = replace(app, '${new Date(data.completionDate).getFullYear()}\\n${data.clientName}', 'ARCHIVE ${String(data.priority).padStart(2,"0")} / '+studies.length+'\\n${data.clientName}', '档案编号替代制作年份');
 await adaptModule('NavUI', input => {
   let out = replace(replace(input, 'text:"Work"', 'text:"Archive"', '作品导航文案'), 'text:"Contact"', 'text:"About"', '关于导航文案');
   out = replace(out, '_this.work.wrapper.x=_this.bg.x+80', '_this.work.wrapper.x=_this.bg.x+.22*_this.bg.width', '导航左侧文字留白');
   out = replace(out, '_this.contact.wrapper.x=_this.bg.x+_this.bg.width*Math.mix(.6,.5,Tests.noMusic()?1:0)-2', '_this.contact.wrapper.x=_this.bg.x+.66*_this.bg.width', '导航右侧文字留白');
   out = replace(out, '_this.audio.x=_this.bg.x+.5*_this.bg.width-_this.audio.width/2-13', '_this.audio.x=_this.bg.x+.5*_this.bg.width-_this.audio.width/2', '波形精确居中');
   out = replace(out, '_this.work.wrapper.x-=8,_this.contact.wrapper.x+=20,', '', '移除旧标签专用偏移');
-  return replace(out, '_this.audio.x-=2', '_this.audio.x=_this.bg.x+.5*_this.bg.width-_this.audio.width/2', '小波形居中');
+  out = replace(out, '_this.audio.x-=2', '_this.audio.x=_this.bg.x+.5*_this.bg.width-_this.audio.width/2', '小波形居中');
+  const navCode = `const domArchive=document.getElementById("archive-nav"),domMusic=document.getElementById("music-nav"),domAbout=document.getElementById("about-nav");if(domArchive&&domMusic&&domAbout){_this.ui.hide();for(let button of [domArchive,domMusic,domAbout])button.hidden=false;domArchive.onclick=()=>{_this.set("ViewController/contact",false);_this.fire("ViewController/goToWork");_this.set("Work/project",null)};domAbout.onclick=()=>_this.set("ViewController/contact",!_this.get("ViewController/contact",true));domMusic.onclick=()=>_this.set("Global/audioEnabled",!_this.get("Global/audioEnabled",true));_this.bind("Global/audioEnabled",enabled=>{domMusic.setAttribute("aria-pressed",String(!!enabled));domMusic.setAttribute("aria-label",enabled?"暂停音乐":"播放音乐")});}`;
+  return replace(out, '_this.set("ready",!0)};let bgShader', '_this.set("ready",!0);'+navCode+'};let bgShader', '网页胶囊导航：音乐旁加入博客入口');
 });
 app = replace(app, 'let link=_this.params.text.toLowerCase();', 'let link=_this.params.text.toLowerCase();if(link==="about")link="contact";', '关于按钮保留原路由');
 app = replace(app, '_room&&_room.updateUserData(_this.data)', '_room?.updateUserData?.(_this.data)', '初始化房间尚未可写时保留本地播放器状态');
@@ -164,6 +163,9 @@ html = html.replaceAll('Active Theory · Creative Digital Experiences', `${brand
   .replace(/\s*<script>\s*window\.dataLayer[\s\S]*?<\/script>/, '');
 const bootBridge = await buildBoot(root, write);
 html = html.replace('<head>', '<head>' + bootBridge);
+const companion = `<style>#blog-nav{position:fixed;z-index:10000;right:clamp(12px,2.5vw,38px);top:clamp(12px,2.5vw,38px);display:flex;align-items:center;gap:0;min-height:42px;overflow:hidden;border:1px solid #9cb9e870;border-radius:100px;background:#0a0f17d6;color:#eef6ff;font:13px system-ui,sans-serif;box-shadow:inset 0 -2px 12px #638bb44d}#blog-nav a,#blog-nav button{border:0;background:none;color:inherit;text-decoration:none;font:inherit;white-space:nowrap;display:grid;place-items:center;min-height:42px;padding:0 .85rem;cursor:pointer}#blog-nav a:hover,#blog-nav button:hover,#blog-nav button[aria-pressed=true]{background:#1b3358}#blog-nav :focus-visible{outline:2px solid #caf1ff;outline-offset:-3px}#blog-nav button[hidden]{display:none}</style>`;
+const controls = `<nav id="blog-nav" aria-label="站点导航"><button id="archive-nav" hidden>ARCHIVE</button><button id="music-nav" hidden aria-label="播放音乐" aria-pressed="false"><svg width="29" height="14" viewBox="0 0 30 16" fill="none" aria-hidden="true"><path d="M1 8h4l2-3 2 7 3-10 3 13 3-11 2 8 2-6 2 2h5" stroke="currentColor"/></svg></button><a href="${blogURL}">进入blog</a><button id="about-nav" hidden>ABOUT</button></nav>`;
+html = html.replace('<head>','<head>'+companion).replace('<body>','<body>'+controls);
 await write('index.html', html);
 
 const uil = JSON.parse(await fs.readFile(path.join(frozen, 'uil.1780406240914.json'), 'utf8'));
@@ -171,8 +173,8 @@ const changedUIL = [];
 function set(key, value) { assert.ok(key in uil, key); changedUIL.push({ key, before: uil[key], after: value }); uil[key] = value; }
 set('INPUT_Element_3_About_text3d_text', 'Rhine\nLab');
 set('INPUT_Element_4_About_text3d_text', 'The shape of a dream.\n\nLife / Memory / The Sky\n\nFourteen fragments from Rhine Lab. A personal Arknights art study.');
-set('INPUT_Element_5_WorkDetailContent_text3d_text', 'ORIGIN');
-set('INPUT_Element_8_WorkDetailContent_text3d_text', '01 / 14\nRHINE LAB\nARCHIVE');
+set('INPUT_Element_5_WorkDetailContent_text3d_text', 'ELSEWHEN');
+set('INPUT_Element_8_WorkDetailContent_text3d_text', '01 / 07\nRHINE LAB\nARCHIVE');
 set('MESH_Element_22_CleanRoomscale', [.66, .33, 1]);
 set('INPUT_Element_15_CleanRoom_text3d_text', '// THE\nSKY ->');
 set('INPUT_Element_20_CleanRoom_text3d_text', 'A question beyond the horizon. A responsibility to those who remain.');
@@ -198,6 +200,7 @@ await write('local/geo.json', JSON.stringify({ location: { countryCode: 'CN' } }
 
 // Preserve all fourteen selected PRTS originals byte-for-byte.
 for (const file of await fs.readdir(originals)) await write(`assets/rhine/${file}`, await fs.readFile(path.join(originals, file)));
+await buildBlogCovers(posts, write, new URL('../.artifacts/blog-cover-cache/', import.meta.url));
 await write('assets/daily/hero.jpg', await sharp(path.join(originals, '12.png')).jpeg({ quality: 95 }).toBuffer());
 const svg = rhineSVG;
 await write('assets/daily/monogram.png', await sharp(Buffer.from(svg)).png().toBuffer());
@@ -246,6 +249,6 @@ assert.ok(sceneConfig && app.includes(sceneConfig), '场景序列或滚动参数
 const shaderBytes = await fs.readFile(path.join(publicDir, 'assets/shaders/compiled.vs'));
 const shaderOriginal = await fs.readFile(path.join(frozen, 'compiled.vs')).catch(() => shaderBytes);
 assert.equal(sha(shaderBytes), sha(shaderOriginal));
-const manifest = { date: '2026-10-14', originalVersion: '1780406240914', brand, slogan, github, projectCount: studies.length, patches: changes, contentFields: changedUIL, preservedModules: preserved, sceneConfig, shaders: { sha256: sha(shaderBytes), identical: true }, runtimeSHA256: sha(app), originalRuntimeSHA256: sha(sourceApp), videoPolicy: '全部使用 14 张原始 1600×900 CG，保留原媒体切换、实时粒子与光学效果', sharedAssets: 'public/assets' };
+const manifest = { date: '2026-10-14', originalVersion: '1780406240914', brand, slogan, github, projectCount: studies.length, patches: changes, contentFields: changedUIL, preservedModules: preserved, sceneConfig, shaders: { sha256: sha(shaderBytes), identical: true }, runtimeSHA256: sha(app), originalRuntimeSHA256: sha(sourceApp), videoPolicy: '展品使用文章封面，保留原媒体切换、实时粒子与光学效果', sharedAssets: 'public/assets' };
 await fs.writeFile(path.join(analysis, 'adaptation-manifest.json'), JSON.stringify(manifest, null, 2));
-console.log(`原版动效模块 ${preserved.length} 项逐字节一致；14 段莱茵档案、莱茵三维标志与登录序列已接入。`);
+console.log(`原版动效模块 ${preserved.length} 项逐字节一致；博客展品、莱茵三维标志与原登录序列已接入。`);

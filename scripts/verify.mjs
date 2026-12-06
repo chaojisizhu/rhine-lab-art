@@ -43,7 +43,7 @@ async function inspect(mobile) {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => location.pathname.endsWith('/unsupported.html') || window.AppState && AppState.get('ViewController/visibleV') > .99 && AppState.get('FXScroll/initialized'), null, { timeout: 90000 });
     assert.ok(!page.url().endsWith('/unsupported.html'), `当前浏览器被原站 GPU 检测拒绝：${JSON.stringify(report.graphics)}`);
-    await page.evaluate(() => CMSData.workPages.refresh(CMS_DATA.projects.slice(0, 14)));
+    await page.evaluate(() => CMSData.workPages.refresh(CMS_DATA.projects));
     await page.waitForTimeout(5500);
     async function shot(label) {
       const file = `${name}-${label}.png`;
@@ -72,7 +72,7 @@ async function inspect(mobile) {
     await page.waitForTimeout(600);
     const after = await page.evaluate(() => AppState.get('ViewController/scroll').views[0].layers.particles.layers.logo.rotation.y);
     assert.ok(Math.abs(after - before) > .01); item.interactions.dragRotatesLogo = true;
-    await page.locator('a[aria-label="Archive"]').focus(); await page.keyboard.press('Enter');
+    await page.locator('#archive-nav').focus(); await page.keyboard.press('Enter');
     await page.waitForFunction(() => AppState.get('Router/state') === 'work'); item.interactions.workNavigation = true;
     // 包含切场中间状态，检查斜切玻璃同时显示两个场景。
     for (const [label, scene, fraction] of [['home-mid', 'Home', .65], ['home-about-transition', 'Home', .97], ['about', 'About', .5], ['work', 'Work', .35], ['tree', 'TreeScene', .5], ['lab', 'CleanRoom', .5], ['footer', 'Footer', .62]]) {
@@ -96,28 +96,19 @@ async function inspect(mobile) {
     }
     await page.keyboard.press('Escape'); await page.waitForFunction(() => !AppState.get('Work/project')); await page.waitForTimeout(1000);
     item.interactions.escapeClosesDetails = true;
-    await page.locator('a[aria-label="About"]').focus(); await page.keyboard.press('Enter');
+    await page.locator('#about-nav').focus(); await page.keyboard.press('Enter');
     await page.waitForFunction(() => AppState.get('ViewController/contact')); await page.waitForTimeout(500); await shot('contact-opening');
     await page.waitForTimeout(1700); await shot('contact'); item.interactions.contactOpens = true;
     // 原站聊天面板隐藏有 3 秒过渡；等完成后再关闭联系人，避免测试打断它。
     await page.locator('.ChatDOM .wrapper').waitFor({ state: 'hidden' });
     await page.keyboard.press('Escape'); await page.waitForFunction(() => !AppState.get('ViewController/contact')); item.interactions.escapeClosesContact = true;
     if (!original) {
-      // 手机的聊天入口仅在 Work 中段显示；先进入真实可操作状态。
       await page.evaluate(() => { const s = AppState.get('ViewController/scroll'), w = s.views[2]; s.scrollTo(w.start + (w.end - w.start) * .35, 0); });
-      await page.locator('.ChatDOM a[title="-> the sky"]').waitFor({ state: 'visible' });
-      await page.waitForFunction(() => AppState.get('ViewController/uniforms')?.uChatOpen?.value > .99);
-      await page.locator('.ChatDOM a[title="-> the sky"]').click();
-      await page.waitForFunction(() => {
-        const projects = CMSData.workPages.toJSON();
-        return projects.length > 0 && projects.every(project => project.tags.includes('sky'));
-      });
-      const tags = await page.evaluate(() => CMSData.workPages.toJSON().map(p => p.tags));
-      assert.ok(tags.length && tags.every(tag => tag.includes('sky'))); item.interactions.filter = { tag: 'sky', count: tags.length };
-      const input = page.locator('.ChatDOM textarea').first(); await input.fill('Daybreak'); await input.press('Enter');
-      await page.waitForFunction(() => AppState.get('Work/project')?.perma === 'daybreak', null, { timeout: 15000 });
-      await page.waitForFunction(() => !AppState.get('InteractAIAssistant/isThinking')); await page.waitForTimeout(3000);
-      await shot('search-detail'); item.interactions.search = 'daybreak';
+      await page.getByText('What are you looking for?', { exact: true }).waitFor({ state: 'visible' });
+      assert.equal(await page.locator('.ChatDOM textarea:visible').count(), 0);
+      assert.equal(await page.locator('.ChatDOM a[title^="->"]:visible').count(), 0);
+      assert.equal(await page.getByRole('link', { name: '进入blog' }).getAttribute('href'), 'https://blog.chaojisizhu.com/');
+      item.interactions.archivePromptOnly = true;
       assert.equal(await page.locator('video').count(), 0); assert.equal(videoRequests.length, 0);
     }
     assert.equal(errors.length, 0, JSON.stringify(errors)); assert.equal(graphicsErrors.length, 0, JSON.stringify(graphicsErrors)); assert.equal(external.length, 0, JSON.stringify(external));
@@ -139,6 +130,6 @@ async function inspect(mobile) {
 }
 try {
   for (const mobile of [false, true]) await inspect(mobile);
-  report.passed = true; console.log('通过：独立网站桌面与手机的六场景、过渡、拖拽、详情、联系、筛选与静态媒体。');
+  report.passed = true; console.log('通过：独立网站桌面与手机的六场景、过渡、拖拽、详情、联系、博客入口与静态媒体。');
 } catch (error) { report.failure = error.message; throw error; }
 finally { await browser.close(); await fs.writeFile(path.join(output, 'runtime-verification.json'), JSON.stringify(report, null, 2)); }

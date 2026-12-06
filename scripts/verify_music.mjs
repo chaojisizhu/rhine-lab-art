@@ -14,7 +14,7 @@ try {
   await page.waitForFunction(() => window.AppState && AppState.get('ViewController/visibleV') > 0.99, undefined, { timeout: 60000 });
   await page.mouse.click(850, 440);
   await page.waitForFunction(() => GlobalAudio3D.initialized && SFXController.instance().activeSounds, undefined, { timeout: 10000 });
-  await page.locator('a[aria-label="Toggle Audio"]').focus(); await page.keyboard.press('Enter');
+  await page.locator('#music-nav').focus(); await page.keyboard.press('Enter');
   if (!await page.evaluate(() => !!AppState.get('Global/audioEnabled'))) await page.keyboard.press('Enter');
   await page.waitForFunction(() => Object.values(SFXController.instance().activeSounds).some(value => value.length), undefined, { timeout: 10000 });
   await page.waitForTimeout(600);

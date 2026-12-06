@@ -9,7 +9,7 @@ page.on('pageerror', error => report.errors.push(error.message));
 try {
   await page.goto(process.env.PREVIEW_URL || 'http://localhost:4199');
   await page.waitForFunction(() => window.AppState && AppState.get('ViewController/visibleV') > .99, null, { timeout: 90000 });
-  await page.evaluate(() => CMSData.workPages.refresh(CMS_DATA.projects.slice(0, 14)));
+  await page.evaluate(() => CMSData.workPages.refresh(CMS_DATA.projects));
   await page.waitForTimeout(4500);
   for (const fraction of [.08, .32, .64, .88]) {
     await page.evaluate(fraction => { const s = AppState.get('ViewController/scroll'), w = s.views[2]; s.scrollTo(w.start + (w.end - w.start) * fraction, 0); }, fraction);

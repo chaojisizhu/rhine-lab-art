@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "infinity",
+    "label": "Elsewhen",
+    "title": "「∞」",
+    "url": "https://blog.chaojisizhu.com/posts/infinity/",
+    "coverSource": "https://blog.chaojisizhu.com/images/posts/infinity/cover.jpg",
+    "published": "Sun, 29 Nov 2026 00:00:00 GMT",
+    "coverSha256": "fa53a297ada5139a86684b61db8da18ad78c02a3908499275910c95b8e596bbb"
+  },
+  {
+    "slug": "shebude",
+    "label": "Unspent",
+    "title": "舍不得",
+    "url": "https://blog.chaojisizhu.com/posts/shebude/",
+    "coverSource": "https://blog.chaojisizhu.com/images/posts/shebude/cover.png",
+    "published": "Fri, 04 Dec 2026 00:00:00 GMT",
+    "coverSha256": "2ad1ff559b8086b9cc19735b2fd30b254c490e2cc3d483c6f731022251396a72"
+  },
+  {
+    "slug": "gemi-hakimi",
+    "label": "Devotion",
+    "title": "Gemi狸窝们喜欢泥(❤ ω ❤)",
+    "url": "https://blog.chaojisizhu.com/posts/gemi-hakimi/",
+    "coverSource": "https://blog.chaojisizhu.com/images/posts/gemi-hakimi/cover.webp",
+    "published": "Tue, 24 Nov 2026 00:00:00 GMT",
+    "coverSha256": "053c599b8c79ccdb655a468ffb04c77121bf464cf26f291a90a7c08c08a52376"
+  },
+  {
+    "slug": "mask-and-self",
+    "label": "Second Skin",
+    "title": "面具与自我",
+    "url": "https://blog.chaojisizhu.com/posts/mask-and-self/",
+    "coverSource": "https://blog.chaojisizhu.com/images/posts/mask-and-self/cover.webp",
+    "published": "Tue, 24 Nov 2026 00:00:00 GMT",
+    "coverSha256": "0551a25dafc1de6872e91dd53ad75b8a3d1303d4f4990f66bc7d8cafa5698e4b"
+  },
+  {
+    "slug": "blaze-protocol-guide",
+    "label": "Handshake",
+    "title": "Blaze 协议详解：连接流程、FIRE2 报文、TDF 编码与常用数据包",
+    "url": "https://blog.chaojisizhu.com/posts/blaze-protocol-guide/",
+    "coverSource": "https://img.chaojisizhu.com/blaze-cover.jpg",
+    "published": "Mon, 16 Nov 2026 00:00:00 GMT",
+    "coverSha256": "3dec997fc3c4ecb673c06f49f1a5cae6050e6c928336d1d10f22bbfc213fff37"
+  },
+  {
+    "slug": "leather-jacket-and-island",
+    "label": "Castaway",
+    "title": "皮衣与孤岛：致那个把英伟达变成传奇，却在巅峰被时代放逐的人",
+    "url": "https://blog.chaojisizhu.com/posts/leather-jacket-and-island/",
+    "coverSource": "https://img.chaojisizhu.com/jensen-huang-cover.jpg",
+    "published": "Mon, 16 Nov 2026 00:00:00 GMT",
+    "coverSha256": "67e0257235a735624c5425d2cf2729cd6a76aa03b84d0909ad6e2cd5cd54992f"
+  },
+  {
+    "slug": "hello-world",
+    "label": "First Light",
+    "title": "Hello World",
+    "url": "https://blog.chaojisizhu.com/posts/hello-world/",
+    "coverSource": "https://img.chaojisizhu.com/hello-world-cover.jpg",
+    "published": "Sun, 15 Nov 2026 00:00:00 GMT",
+    "coverSha256": "2268de573cd098b11a0c69c856120529a521f594e769eaa9980a8192a4fd70d4"
+  }
+]

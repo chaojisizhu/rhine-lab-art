@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { studies, blogURL } from '../src/content.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const reference = path.join(root, 'vendor/activetheory');
@@ -46,16 +47,18 @@ for (let y = 0; y < logo.info.height; y++) for (let x = 0; x < logo.info.width; 
   if (logo.data[(y * logo.info.width + x) * 4 + 3] > 0)
     assert.ok(x / logo.info.width > .1 && x / logo.info.width < .9, '展品标志超出原着色器的安全区域');
 }
-assert.equal(projects.length, 14); assert.equal(new Set(projects.map(p => p.slug)).size, 14);
-assert.equal(new Set(projects.map(p => p.video.url)).size, 14, '当前卡片媒体标识必须独立');
+assert.deepEqual(projects, studies);
+assert.equal(new Set(projects.map(p => p.slug)).size, studies.length);
+assert.equal(new Set(projects.map(p => p.name.toLowerCase())).size, studies.length);
+assert.equal(new Set(projects.map(p => p.video.url)).size, studies.length, '当前卡片媒体标识必须独立');
 for (const [index, project] of projects.entries()) {
   assert.equal(project.priority, index + 1);
   const file = path.join(publicDir, project.video.url);
   const meta = await sharp(file).metadata();
   assert.equal(meta.width, 1600); assert.equal(meta.height, 900);
-  const original = path.join(root, 'src/assets/rhine', String(index + 1).padStart(2, '0') + '.png');
-  assert.equal(sha(await fs.readFile(file)), sha(await fs.readFile(original)), '原图不可重压缩');
-  assert.match(project.projectURL, /^https:\/\/prts\.wiki\/w\//);
+  assert.ok(project.description.trim().length > 30);
+  assert.equal(new URL(project.projectURL).origin, new URL(blogURL).origin);
+  assert.equal(project.video.thumbnail, '/assets/blog/' + project.slug + '.jpg');
   for (const url of [project.video.url, project.video.thumbnail, project.projectLogo.url]) {
     assert.ok((await fs.stat(path.join(publicDir, url))).isFile(), url);
     assert.ok(!/\.mp4|remote\/media/.test(url));
@@ -63,7 +66,10 @@ for (const [index, project] of projects.entries()) {
 }
 for (const filename of ['scripts/build.mjs', 'scripts/server.mjs', 'public/assets/js/app.1780406240914.js']) execFileSync(process.execPath, ['--check', path.join(root, filename)]);
 const base = process.env.PREVIEW_URL || 'http://localhost:4199';
-assert.equal((await fetch(base + '/work/origin')).status, 200);
+const html = await (await fetch(base + '/')).text();
+assert.ok(html.includes('href="https://blog.chaojisizhu.com/">进入blog'));
+assert.ok(html.includes('/assets/boot/entry.js'));
+for (const project of projects) assert.equal((await fetch(base + '/work/' + project.slug)).status, 200);
 const response = await fetch(base + '/assets/geometry/daily/monogram-home.json'); assert.equal(response.status, 200);
 assert.ok((await response.json()).position.length > 1000);
 const referenceShader = await fetch(base + '/assets/shaders/compiled.vs'); assert.equal(sha(Buffer.from(await referenceShader.arrayBuffer())), report.shaders.sha256);
@@ -74,8 +80,8 @@ const post = async (action, data) => {
   assert.equal(r.status, 200); return r.json();
 };
 const { id } = await post('createThread');
-await post('createMessage', { threadId: id, content: '晨曦' });
-assert.equal((await post('createRun', { threadId: id })).slug, 'daybreak');
+await post('createMessage', { threadId: id, content: 'Elsewhen' });
+assert.equal((await post('createRun', { threadId: id })).slug, 'infinity');
 assert.ok((await post('listMessage', { threadId: id })).text.length > 30);
-await fs.writeFile(path.join(root, '.artifacts/static-verification.json'), JSON.stringify({ passed: true, preservedModules: report.preservedModules.length, preservedUILFields: preservedFields, replacedContentFields: allowed.size, shadersIdentical: true, projectMedia: 14, services: ['deep-link', 'geometry', 'shader-readback', 'worker-range', 'local-search'] }, null, 2));
-console.log(`通过：${report.preservedModules.length} 个原版模块、${preservedFields} 项原版参数、GLSL 回读、14 项媒体、深链接、worker 资源与本地检索。`);
+await fs.writeFile(path.join(root, '.artifacts/static-verification.json'), JSON.stringify({ passed: true, preservedModules: report.preservedModules.length, preservedUILFields: preservedFields, replacedContentFields: allowed.size, shadersIdentical: true, projectMedia: studies.length, services: ['deep-link', 'geometry', 'shader-readback', 'worker-range', 'local-search'] }, null, 2));
+console.log(`通过：${report.preservedModules.length} 个原版模块、${preservedFields} 项原版参数、GLSL 回读、${studies.length} 项媒体、深链接、worker 资源与本地检索。`);
